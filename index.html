@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow - フル機能版</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: #F5F5F3;
+      color: #2C2C2A;
+    }
+    
+    .login-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .login-box {
+      background: #FFFFFF;
+      padding: 40px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 400px;
+      border: 0.5px solid #E5E5E0;
+    }
+    
+    .login-box h1 {
+      font-size: 28px;
+      font-weight: 500;
+      color: #534AB7;
+      margin-bottom: 8px;
+    }
+    
+    .login-box p {
+      font-size: 12px;
+      color: #5F5E5A;
+      margin-bottom: 24px;
+    }
+    
+    .header {
+      background: #FFFFFF;
+      border-bottom: 0.5px solid #E5E5E0;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .logo { font-size: 16px; font-weight: 500; }
+    .nav { display: flex; gap: 4px; margin-left: 16px; }
+    .nav-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: transparent;
+      color: #5F5E5A;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .nav-btn.active { background: #F1EFE8; color: #2C2C2A; font-weight: 500; }
+    .user-menu {
+      margin-left: auto;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    
+    .container { padding: 20px; max-width: 1400px; margin: 0 auto; }
+    .view { display: none; }
+    .view.active { display: block; }
+    
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 13px;
+      width: 100%;
+      padding: 8px 10px;
+      border: 0.5px solid #E5E5E0;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 16px;
+    }
+    
+    .btn-primary { background: #534AB7; color: #FFFFFF; }
+    .btn-secondary { background: transparent; border: 0.5px solid #E5E5E0; color: #5F5E5A; }
+    .btn-add { background: #2C2C2A; color: #FFFFFF; padding: 7px 14px; }
+    .btn-small { padding: 4px 8px; font-size: 11px; }
+    
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.38);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    
+    .modal-overlay.active { display: flex; }
+    
+    .modal {
+      background: #FFFFFF;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 700px;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0;
+    }
+    
+    .filter-bar {
+      background: #FFFFFF;
+      border: 0.5px solid #E5E5E0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    
+    .filter-input {
+      max-width: 200px;
+      margin-bottom: 0;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    
+    .stat-card {
+      background: #EEEDFE;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    
+    .stat-label {
+      font-size: 11px;
+      color: #534AB7;
+      margin-bottom: 4px;
+    }
+    
+    .stat-value {
+      font-size: 20px;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+    
+    .stat-sub {
+      font-size: 11px;
+      color: #B4B2A9;
+    }
+    
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    
+    .card {
+      background: #FFFFFF;
+      border: 0.5px solid #E5E5E0;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    
+    .card-title {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+    
+    .kanban-col {
+      background: #F1EFE8;
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 400px;
+    }
+    
+    .kanban-card {
+      background: #FFFFFF;
+      border: 0.5px solid #E5E5E0;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      cursor: grab;
+      draggable: true;
+    }
+    
+    .kanban-card:active { cursor: grabbing; }
+    .kanban-card.dragging { opacity: 0.5; }
+    .kanban-col.drag-over { background: #E8EFE0; }
+    
+    .badge {
+      display: inline-block;
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 99px;
+      font-weight: 500;
+    }
+    
+    .badge-high { background: #FAECE7; color: #993C1D; }
+    .badge-mid { background: #FAEEDA; color: #854F0B; }
+    .badge-low { background: #EAF3DE; color: #3B6D11; }
+    
+    .task-overdue { border-left: 3px solid #D85A30; }
+    .task-warning { border-left: 3px solid #BA7517; }
+    
+    .progress-bar {
+      height: 4px;
+      background: #E5E5E0;
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: #534AB7;
+      transition: width 0.3s;
+    }
+    
+    .subtask-item {
+      display: flex;
+      gap: 8px;
+      padding: 8px;
+      background: #F1EFE8;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    
+    .user-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      background: #534AB7;
+      color: #FFFFFF;
+      border-radius: 4px;
+      font-size: 10px;
+    }
+    
+    .gantt-scale-btn {
+      padding: 6px 12px;
+      margin: 0 4px 12px 0;
+      background: transparent;
+      border: 0.5px solid #E5E5E0;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+    
+    .gantt-scale-btn.active {
+      background: #534AB7;
+      color: #FFFFFF;
+      border-color: #534AB7;
+    }
+    
+    .chart-container {
+      margin: 20px 0;
+      padding: 16px;
+      background: #FFFFFF;
+      border-radius: 12px;
+      border: 0.5px solid #E5E5E0;
+    }
+    
+    .export-btn {
+      background: #1D9E75;
+      color: #FFFFFF;
+      padding: 8px 16px;
+    }
+    
+    @media (max-width: 768px) {
+      /* ===== モバイル対応 ===== */
+      
+      /* ヘッダー */
+      .header {
+        padding: 10px 12px;
+        flex-wrap: nowrap;
+      }
+      .logo { font-size: 15px; }
+      
+      /* ナビゲーション → ハンバーガーメニュー化 */
+      .nav {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 80%;
+        max-width: 280px;
+        height: 100vh;
+        background: #FFFFFF;
+        flex-direction: column;
+        gap: 0;
+        margin-left: 0;
+        padding: 60px 0 20px 0;
+        box-shadow: 2px 0 16px rgba(0,0,0,0.15);
+        z-index: 999;
+        overflow-y: auto;
+      }
+      .nav.mobile-open { display: flex; }
+      .nav-btn {
+        padding: 14px 20px;
+        font-size: 14px;
+        border-radius: 0;
+        text-align: left;
+        border-bottom: 0.5px solid #F1EFE8;
+      }
+      .nav-btn.active {
+        background: #F1EFE8;
+        border-left: 3px solid #534AB7;
+      }
+      
+      /* ハンバーガーボタン */
+      .menu-toggle {
+        display: flex !important;
+        background: none;
+        border: none;
+        font-size: 22px;
+        cursor: pointer;
+        padding: 4px 8px;
+        margin-right: 8px;
+      }
+      
+      /* メニューオーバーレイ */
+      .menu-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        background: rgba(0,0,0,0.4);
+        z-index: 998;
+      }
+      .menu-overlay.active { display: block; }
+      
+      /* ユーザーメニュー */
+      .user-menu {
+        font-size: 11px;
+        gap: 8px;
+      }
+      .user-menu span { display: none; }
+      
+      /* コンテナ */
+      .container { padding: 12px; }
+      
+      /* 統計カード */
+      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .stat-card { padding: 12px; }
+      .stat-card .stat-value { font-size: 20px; }
+      .stat-card .stat-label { font-size: 10px; }
+      
+      /* レイアウト */
+      .two-col { grid-template-columns: 1fr; }
+      .three-col { grid-template-columns: 1fr; }
+      
+      /* フィルターバー */
+      .filter-bar { flex-direction: column; gap: 8px; }
+      .filter-input { max-width: 100%; width: 100%; }
+      
+      /* タスク一覧（カンバンを縦並びに） */
+      .task-columns { grid-template-columns: 1fr !important; gap: 12px; }
+      
+      /* 入力要素のフォントサイズ（iOSの自動ズーム防止） */
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+      
+      /* ボタン */
+      button {
+        min-height: 40px;
+      }
+      .btn-small { min-height: 32px; }
+      
+      /* モーダル → 下からスライドアップ */
+      .modal-overlay { 
+        align-items: flex-end;
+        padding: 0;
+      }
+      .modal {
+        max-width: 100%;
+        width: 100%;
+        border-radius: 16px 16px 0 0;
+        max-height: 92vh;
+        padding: 20px 16px;
+      }
+      
+      /* テーブル横スクロール */
+      .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      
+      /* ガントチャート横スクロール */
+      .gantt-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .gantt-wrap > div { min-width: 600px; }
+      
+      /* 看板ダッシュボード */
+      .kanban-board-title { font-size: 22px !important; }
+      .kanban-metrics { grid-template-columns: repeat(2, 1fr) !important; }
+    }
+    
+    /* PC: ハンバーガーは非表示 */
+    @media (min-width: 769px) {
+      .menu-toggle { display: none !important; }
+      .menu-overlay { display: none !important; }
+    }
+    
+    /* ===== 看板ダッシュボード ===== */
+    .kanban-board-view {
+      background: #1A1A1A;
+      color: #FFFFFF;
+      min-height: calc(100vh - 60px);
+      margin: -20px;
+      padding: 24px;
+    }
+    @media (max-width: 768px) {
+      .kanban-board-view { margin: -12px; padding: 16px; }
+    }
+    .kanban-board-title {
+      font-size: 28px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #534AB7, #1D9E75);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .kanban-board-time {
+      text-align: center;
+      color: rgba(255,255,255,0.5);
+      font-size: 11px;
+      margin-bottom: 20px;
+    }
+    .kanban-metrics {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kanban-metric-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .kanban-metric-value {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .kanban-metric-label {
+      font-size: 11px;
+      color: rgba(255,255,255,0.7);
+    }
+    .kanban-health-bar {
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .kanban-progress-track {
+      height: 12px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .kanban-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #1D9E75, #534AB7);
+      border-radius: 6px;
+      transition: width 0.5s;
+    }
+  </style>
+</head>
+<body>
+
+<div id="loginView" class="login-container">
+  <div class="login-box">
+    <h1>📋 TaskFlow Pro</h1>
+    <p>フル機能チーム向けタスク管理システム</p>
+    <p style="font-size: 11px; color: #B4B2A9; margin-bottom: 12px;">デモ: admin / admin123</p>
+    <input type="text" id="username" placeholder="ユーザー名" />
+    <input type="password" id="password" placeholder="パスワード" />
+    <button class="btn-primary" onclick="handleLogin()" style="width: 100%;">ログイン</button>
+    <div id="loginError" style="color: #D85A30; font-size: 12px; margin-top: 8px; display: none;"></div>
+  </div>
+</div>
+
+<div id="appView" style="display: none;">
+  <div class="menu-overlay" id="menuOverlay" onclick="closeMobileMenu()"></div>
+  <div class="header">
+    <button class="menu-toggle" onclick="toggleMobileMenu()" style="display: none;">☰</button>
+    <div class="logo">📋 TaskFlow Pro</div>
+    <nav class="nav" id="navMenu">
+      <button class="nav-btn active" onclick="switchView('dashboard', event)">ダッシュボード</button>
+      <button class="nav-btn" onclick="switchView('projects', event)">プロジェクト</button>
+      <button class="nav-btn" onclick="switchView('tasks', event)">タスク</button>
+      <button class="nav-btn" onclick="switchView('gantt', event)">ガントチャート</button>
+      <button class="nav-btn" onclick="switchView('board', event)">👥 看板</button>
+      <button class="nav-btn" id="adminNav" onclick="switchView('admin', event)" style="display: none;">管理</button>
+    </nav>
+    <div class="user-menu">
+      <span id="userInfo" style="font-size: 12px;"></span>
+      <button class="btn-small btn-secondary" onclick="handleLogout()">ログアウト</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="dashboard" class="view active">
+      <h2 style="font-size: 16px; font-weight: 500; margin-bottom: 4px;">📊 ダッシュボード</h2>
+      <p style="font-size: 12px; color: #5F5E5A; margin-bottom: 20px;" id="dashDate"></p>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">📋 担当中のタスク</div>
+          <div id="myTasksList"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📈 バーンダウンチャート</div>
+          <canvas id="burndownChart" style="width: 100%; height: 200px;"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div id="projects" class="view">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h2 style="font-size: 16px; font-weight: 500;">プロジェクト一覧</h2>
+        <button class="btn-add" onclick="openNewProjectModal()">＋ 新規プロジェクト</button>
+      </div>
+      <div class="three-col" id="projectsList" style="grid-template-columns: repeat(2, 1fr);"></div>
+    </div>
+
+    <div id="tasks" class="view">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h2 style="font-size: 16px; font-weight: 500;">タスク管理</h2>
+        <button class="btn-add" onclick="openNewTaskModal()">＋ 新規タスク</button>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="searchInput" class="filter-input" placeholder="🔍 検索..." onkeyup="applyFilters()" />
+        <select id="filterProject" class="filter-input" onchange="applyFilters()" style="max-width: 150px;">
+          <option value="">すべてのプロジェクト</option>
+        </select>
+        <select id="filterStatus" class="filter-input" onchange="applyFilters()" style="max-width: 120px;">
+          <option value="">すべてのステータス</option>
+          <option value="todo">未着手</option>
+          <option value="doing">進行中</option>
+          <option value="done">完了</option>
+        </select>
+        <select id="filterAssignee" class="filter-input" onchange="applyFilters()" style="max-width: 120px;">
+          <option value="">すべて</option>
+          <option value="me">私のタスク</option>
+        </select>
+        <button onclick="clearFilters()" class="btn-small btn-secondary">フィルターリセット</button>
+      </div>
+      <div class="three-col task-columns" id="kanbanBoard"></div>
+    </div>
+
+    <div id="gantt" class="view">
+      <h2 style="font-size: 16px; font-weight: 500; margin-bottom: 12px;">ガントチャート</h2>
+      <div style="margin-bottom: 16px;">
+        <div style="margin-bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap;">
+          <button class="gantt-scale-btn" onclick="setGanttScale('week')">週次</button>
+          <button class="gantt-scale-btn active" onclick="setGanttScale('month')">月次</button>
+          <button class="gantt-scale-btn" onclick="setGanttScale('year')">年次</button>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <button onclick="prevPeriod()" style="padding: 6px 10px;">◀</button>
+          <span id="periodLabel" style="font-size: 12px; font-weight: 500; min-width: 180px;"></span>
+          <button onclick="nextPeriod()" style="padding: 6px 10px;">▶</button>
+          <button onclick="todayPeriod()" style="padding: 6px 10px; background: #F1EFE8;">今日</button>
+        </div>
+      </div>
+      <div class="card gantt-wrap" style="overflow-x: auto;">
+        <div id="ganttChart"></div>
+      </div>
+    </div>
+
+    <div id="board" class="view">
+      <div class="kanban-board-view">
+        <div class="kanban-board-title">🚀 TeamStatus Live</div>
+        <div class="kanban-board-time">最終更新: <span id="boardLastUpdate">-</span></div>
+        
+        <div class="kanban-health-bar">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <div style="font-size: 14px; color: rgba(255,255,255,0.8);">🏥 チーム健全性スコア</div>
+            <div style="font-size: 28px; font-weight: 700;" id="boardHealthScore">--</div>
+          </div>
+          <div class="kanban-progress-track">
+            <div class="kanban-progress-bar" id="boardHealthBar" style="width: 0%;"></div>
+          </div>
+        </div>
+        
+        <div class="kanban-metrics" id="boardMetrics"></div>
+        
+        <div style="background: rgba(255,255,255,0.06); border-radius: 12px; padding: 20px; margin-top: 16px;">
+          <div style="font-size: 14px; margin-bottom: 12px; color: rgba(255,255,255,0.8);">👥 チームメンバーの状況</div>
+          <div id="boardMemberStatus" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="admin" class="view">
+      <h2 style="font-size: 16px; font-weight: 500; margin-bottom: 16px;">⚙️ 管理画面</h2>
+      <div style="margin-bottom: 24px;">
+        <h3 style="font-size: 14px; font-weight: 500; margin-bottom: 12px;">ユーザー管理</h3>
+        <button class="btn-add" onclick="openNewUserModal()">＋ ユーザー追加</button>
+        <div class="card" style="margin-top: 12px; overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+            <thead>
+              <tr style="background: #F1EFE8;">
+                <th style="padding: 10px; text-align: left; border-bottom: 0.5px solid #E5E5E0;">ユーザー名</th>
+                <th style="padding: 10px; text-align: left; border-bottom: 0.5px solid #E5E5E0;">権限</th>
+                <th style="padding: 10px; text-align: left; border-bottom: 0.5px solid #E5E5E0;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="userList"></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-size: 14px; font-weight: 500; margin-bottom: 12px;">データ管理</h3>
+        <button class="export-btn" onclick="exportData()">💾 全データをエクスポート（JSON）</button>
+        <p style="font-size: 11px; color: #B4B2A9; margin-top: 8px;">すべてのプロジェクト、タスク、ユーザーをJSONファイルでダウンロードします</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="projectModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 style="margin: 0; font-size: 14px; font-weight: 500;">新規プロジェクト</h2>
+      <button class="modal-close" onclick="closeProjectModal()">✕</button>
+    </div>
+    <input type="text" id="projName" placeholder="プロジェクト名" />
+    <textarea id="projDesc" placeholder="説明" style="height: 60px; resize: none;"></textarea>
+    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+      <button class="btn-secondary" onclick="closeProjectModal()">キャンセル</button>
+      <button class="btn-primary" onclick="addProject()">作成</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 style="margin: 0; font-size: 14px; font-weight: 500;" id="taskModalTitle">新規タスク</h2>
+      <button class="modal-close" onclick="closeTaskModal()">✕</button>
+    </div>
+    <input type="text" id="taskName" placeholder="タスク名" />
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <select id="taskProj"></select>
+      <select id="taskAssignee">
+        <option value="">担当者を選択</option>
+      </select>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <select id="taskPriority">
+        <option value="low">優先度：低</option>
+        <option value="mid" selected>優先度：中</option>
+        <option value="high">優先度：高</option>
+      </select>
+      <div></div>
+    </div>
+    <label style="font-size: 11px; color: #5F5E5A; display: block;">開始日</label>
+    <input type="date" id="taskStartDate" />
+    <label style="font-size: 11px; color: #5F5E5A; display: block;">終了日</label>
+    <input type="date" id="taskEndDate" />
+    <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px;">
+      <button class="btn-secondary" onclick="closeTaskModal()">キャンセル</button>
+      <button class="btn-primary" id="taskModalBtn" onclick="addTask()">作成</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="detailTaskName" style="margin: 0; font-size: 14px; font-weight: 500;"></h2>
+      <button class="modal-close" onclick="closeDetailModal()">✕</button>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+      <div>
+        <label style="font-size: 11px; color: #5F5E5A; display: block; margin-bottom: 4px;">ステータス</label>
+        <select id="detailStatus" onchange="updateDetailTask()">
+          <option value="todo">未着手</option>
+          <option value="doing">進行中</option>
+          <option value="done">完了</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size: 11px; color: #5F5E5A; display: block; margin-bottom: 4px;">担当者</label>
+        <select id="detailAssignee" onchange="updateDetailTask()"></select>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 16px;">
+      <label style="font-size: 11px; color: #5F5E5A; display: block; margin-bottom: 4px;">進捗率: <span id="progressValue">0</span>%</label>
+      <input type="range" id="detailProgress" min="0" max="100" value="0" onchange="updateDetailTask()" style="width: 100%; margin-bottom: 0; padding: 0; cursor: pointer;" />
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+      <div>
+        <label style="font-size: 11px; color: #5F5E5A; display: block; margin-bottom: 4px;">開始日</label>
+        <input type="date" id="detailStartDate" onchange="updateDetailTask()" />
+      </div>
+      <div>
+        <label style="font-size: 11px; color: #5F5E5A; display: block; margin-bottom: 4px;">終了日</label>
+        <input type="date" id="detailEndDate" onchange="updateDetailTask()" />
+      </div>
+    </div>
+
+    <label style="font-size: 11px; color: #5F5E5A; display: block; margin-bottom: 4px;">説明</label>
+    <textarea id="detailDescription" style="height: 80px; margin-bottom: 16px;"></textarea>
+
+    <label style="font-size: 11px; color: #5F5E5A; display: block; margin-bottom: 8px;">サブタスク</label>
+    <div id="subtaskList" style="margin-bottom: 12px;"></div>
+    <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+      <input type="text" id="newSubtask" placeholder="サブタスク追加..." style="margin-bottom: 0; flex: 1;" />
+      <button onclick="addSubtask()" class="btn-small" style="padding: 8px 12px; background: #F1EFE8; border: 0.5px solid #E5E5E0; color: inherit;">追加</button>
+    </div>
+
+    <label style="font-size: 11px; color: #5F5E5A; display: block; margin-bottom: 8px;">コメント</label>
+    <div id="commentList" style="margin-bottom: 12px;"></div>
+    <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+      <input type="text" id="newComment" placeholder="コメント追加..." style="margin-bottom: 0; flex: 1;" />
+      <button onclick="addComment()" class="btn-small" style="padding: 8px 12px; background: #F1EFE8; border: 0.5px solid #E5E5E0; color: inherit;">追加</button>
+    </div>
+
+    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+      <button class="btn-small btn-secondary" onclick="duplicateTask()">📋 複製</button>
+      <button class="btn-small" style="background: #D85A30; color: #FFFFFF;" onclick="deleteDetailTask()">🗑️ 削除</button>
+      <button class="btn-secondary" onclick="closeDetailModal()">閉じる</button>
+      <button class="btn-primary" onclick="saveDetail()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 style="margin: 0; font-size: 14px; font-weight: 500;">ユーザー追加</h2>
+      <button class="modal-close" onclick="closeUserModal()">✕</button>
+    </div>
+    <input type="text" id="newUsername" placeholder="ユーザー名" />
+    <input type="password" id="newPassword" placeholder="パスワード" />
+    <select id="newRole">
+      <option value="user">一般ユーザー</option>
+      <option value="admin">管理者</option>
+    </select>
+    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+      <button class="btn-secondary" onclick="closeUserModal()">キャンセル</button>
+      <button class="btn-primary" onclick="addUser()">追加</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentUser = null;
+let users = JSON.parse(localStorage.getItem('taskflowUsers') || '[]');
+let projects = JSON.parse(localStorage.getItem('taskflowProjects') || '[]');
+let tasks = JSON.parse(localStorage.getItem('taskflowTasks') || '[]');
+let currentDetailTask = null;
+let ganttDate = new Date();
+let ganttScale = 'week';
+let filteredTasks = [];
+let draggedTask = null;
+
+const projColors = ['#534AB7', '#1D9E75', '#BA7517', '#0C447C'];
+
+if (users.length === 0) {
+  users = [
+    { id: Date.now(), username: 'admin', password: 'admin123', role: 'admin' },
+    { id: Date.now() + 1, username: '田中太郎', password: 'password123', role: 'user' },
+    { id: Date.now() + 2, username: '鈴木花子', password: 'password123', role: 'user' }
+  ];
+  localStorage.setItem('taskflowUsers', JSON.stringify(users));
+}
+
+// 初回起動時にサンプルデータを生成（ガントチャートに表示されるよう）
+if (projects.length === 0 && tasks.length === 0) {
+  const today = new Date();
+  const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const offset = (days) => { const d = new Date(today); d.setDate(d.getDate() + days); return fmt(d); };
+  
+  projects = [
+    { id: 1001, name: 'Webサイトリニューアル', desc: '会社サイトの全面リニューアル', status: 'active' },
+    { id: 1002, name: 'モバイルアプリ開発', desc: 'iOS/Android対応アプリ', status: 'active' }
+  ];
+  tasks = [
+    { id: 2001, projectId: 1001, name: '要件定義書作成', desc: 'ステークホルダーとの要件確認', status: 'done', priority: 'high', assignee: '田中太郎', startDate: offset(-14), endDate: offset(-7), progress: 100, subtasks: [], comments: [], completedAt: offset(-7) },
+    { id: 2002, projectId: 1001, name: 'デザインモックアップ', desc: 'トップページとサブページのデザイン', status: 'doing', priority: 'high', assignee: '鈴木花子', startDate: offset(-7), endDate: offset(3), progress: 60, subtasks: [], comments: [] },
+    { id: 2003, projectId: 1001, name: 'コーディング実装', desc: 'HTML/CSS/JS実装', status: 'todo', priority: 'mid', assignee: '田中太郎', startDate: offset(2), endDate: offset(14), progress: 0, subtasks: [], comments: [] },
+    { id: 2004, projectId: 1001, name: 'テスト・公開', desc: '動作確認と本番デプロイ', status: 'todo', priority: 'mid', assignee: '田中太郎', startDate: offset(14), endDate: offset(21), progress: 0, subtasks: [], comments: [] },
+    { id: 2005, projectId: 1002, name: 'UI設計', desc: 'アプリの画面遷移とUI設計', status: 'doing', priority: 'high', assignee: '鈴木花子', startDate: offset(-3), endDate: offset(7), progress: 40, subtasks: [], comments: [] },
+    { id: 2006, projectId: 1002, name: 'バックエンドAPI構築', desc: 'REST API実装', status: 'todo', priority: 'high', assignee: '田中太郎', startDate: offset(5), endDate: offset(20), progress: 0, subtasks: [], comments: [] }
+  ];
+  localStorage.setItem('taskflowProjects', JSON.stringify(projects));
+  localStorage.setItem('taskflowTasks', JSON.stringify(tasks));
+}
+
+function saveData() {
+  localStorage.setItem('taskflowUsers', JSON.stringify(users));
+  localStorage.setItem('taskflowProjects', JSON.stringify(projects));
+  localStorage.setItem('taskflowTasks', JSON.stringify(tasks));
+}
+
+function getProjColor(i) { return projColors[i % projColors.length]; }
+
+function getTaskDaysUntilDue(task) {
+  const today = new Date();
+  const dueDate = new Date(task.endDate);
+  return Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+}
+
+function getTaskColorStyle(task) {
+  const daysLeft = getTaskDaysUntilDue(task);
+  if (daysLeft < 0) return 'task-overdue';
+  if (daysLeft <= 3) return 'task-warning';
+  return '';
+}
+
+function handleLogin() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const user = users.find(u => u.username === username && u.password === password);
+  if (user) {
+    currentUser = user;
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('appView').style.display = 'block';
+    document.getElementById('userInfo').textContent = `${user.username} (${user.role === 'admin' ? '管理者' : 'ユーザー'})`;
+    if (user.role === 'admin') document.getElementById('adminNav').style.display = 'inline-block';
+    render();
+  } else {
+    document.getElementById('loginError').textContent = 'ユーザー名またはパスワードが違います';
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+
+function handleLogout() {
+  currentUser = null;
+  document.getElementById('appView').style.display = 'none';
+  document.getElementById('loginView').style.display = 'flex';
+  document.getElementById('adminNav').style.display = 'none';
+}
+
+// ===== モバイルメニュー制御 =====
+function toggleMobileMenu() {
+  document.getElementById('navMenu').classList.toggle('mobile-open');
+  document.getElementById('menuOverlay').classList.toggle('active');
+}
+function closeMobileMenu() {
+  document.getElementById('navMenu').classList.remove('mobile-open');
+  document.getElementById('menuOverlay').classList.remove('active');
+}
+
+// ===== 看板ダッシュボード（ライブ更新） =====
+let boardUpdateTimer = null;
+function updateBoardView() {
+  const now = new Date();
+  const today = dateOnly(now);
+  
+  // 期限切れタスク数
+  const overdue = tasks.filter(t => {
+    if (!t.endDate || t.status === 'done') return false;
+    return dateOnly(t.endDate) < today;
+  }).length;
+  
+  // 健全性スコア（期限切れ数とタスク総数から算出）
+  const totalActive = tasks.filter(t => t.status !== 'done').length;
+  let healthScore = 100;
+  if (totalActive > 0) {
+    healthScore = Math.max(0, Math.round(100 - (overdue / totalActive) * 100));
+  }
+  
+  document.getElementById('boardHealthScore').textContent = healthScore;
+  document.getElementById('boardHealthBar').style.width = healthScore + '%';
+  document.getElementById('boardLastUpdate').textContent = now.toLocaleTimeString('ja-JP');
+  
+  // メトリクス
+  const teamSize = users.filter(u => u.role !== 'admin').length;
+  const activeCount = tasks.filter(t => t.status === 'doing').length;
+  const completedToday = tasks.filter(t => {
+    if (t.status !== 'done' || !t.completedAt) return false;
+    return isSameDay(new Date(t.completedAt), today);
+  }).length;
+  const completed = tasks.filter(t => t.status === 'done').length;
+  const rate = tasks.length > 0 ? Math.round(completed * 100 / tasks.length) : 0;
+  
+  document.getElementById('boardMetrics').innerHTML = `
+    <div class="kanban-metric-card">
+      <div class="kanban-metric-value">${teamSize}</div>
+      <div class="kanban-metric-label">👥 メンバー</div>
+    </div>
+    <div class="kanban-metric-card">
+      <div class="kanban-metric-value">${activeCount}</div>
+      <div class="kanban-metric-label">📋 進行中</div>
+    </div>
+    <div class="kanban-metric-card">
+      <div class="kanban-metric-value">${completedToday}</div>
+      <div class="kanban-metric-label">✅ 本日完了</div>
+    </div>
+    <div class="kanban-metric-card">
+      <div class="kanban-metric-value" style="${overdue > 0 ? 'color: #FF6B6B;' : ''}">${overdue}</div>
+      <div class="kanban-metric-label">⚠️ 期限切れ</div>
+    </div>
+    <div class="kanban-metric-card">
+      <div class="kanban-metric-value">${rate}%</div>
+      <div class="kanban-metric-label">🎯 完了率</div>
+    </div>
+  `;
+  
+  // メンバー別の状況
+  const memberHtml = users.filter(u => u.role !== 'admin').map(u => {
+    const userTasks = tasks.filter(t => t.assignee === u.username && t.status !== 'done');
+    const userOverdue = userTasks.filter(t => t.endDate && dateOnly(t.endDate) < today).length;
+    const statusColor = userOverdue > 0 ? '#FF6B6B' : (userTasks.length > 5 ? '#FFB84D' : '#1D9E75');
+    const statusIcon = userOverdue > 0 ? '🔴' : (userTasks.length > 5 ? '🟡' : '🟢');
+    return `
+      <div style="background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; border-left: 3px solid ${statusColor};">
+        <div style="font-size: 13px; font-weight: 500; margin-bottom: 4px;">${statusIcon} ${u.username}</div>
+        <div style="font-size: 11px; color: rgba(255,255,255,0.6);">タスク: ${userTasks.length}件${userOverdue > 0 ? ` / 期限切れ ${userOverdue}件` : ''}</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('boardMemberStatus').innerHTML = memberHtml || 
+    '<div style="color: rgba(255,255,255,0.5); font-size: 12px;">メンバーが登録されていません</div>';
+}
+
+function startBoardUpdates() {
+  updateBoardView();
+  if (boardUpdateTimer) clearInterval(boardUpdateTimer);
+  boardUpdateTimer = setInterval(updateBoardView, 5000);
+}
+
+function stopBoardUpdates() {
+  if (boardUpdateTimer) {
+    clearInterval(boardUpdateTimer);
+    boardUpdateTimer = null;
+  }
+}
+
+function switchView(view, evt) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(view).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (evt && evt.target) evt.target.classList.add('active');
+  
+  // 看板ビューの場合のみ更新タイマー開始
+  if (view === 'board') {
+    startBoardUpdates();
+  } else {
+    stopBoardUpdates();
+  }
+  
+  if (view === 'admin') renderUserList();
+  if (view === 'gantt') renderGantt();  // ガントチャート切替時に必ず再描画
+  
+  // モバイルメニューを閉じる
+  closeMobileMenu();
+  
+  // ページトップへスクロール
+  window.scrollTo(0, 0);
+}
+
+function openNewProjectModal() { document.getElementById('projectModal').classList.add('active'); }
+function closeProjectModal() {
+  document.getElementById('projectModal').classList.remove('active');
+  document.getElementById('projName').value = '';
+  document.getElementById('projDesc').value = '';
+}
+
+function addProject() {
+  const name = document.getElementById('projName').value.trim();
+  const desc = document.getElementById('projDesc').value.trim();
+  if (name) {
+    projects.push({ id: Date.now(), name, desc, status: 'active' });
+    closeProjectModal();
+    saveData();
+    render();
+  }
+}
+
+function deleteProject(projectId) {
+  if (currentUser.role !== 'admin') {
+    alert('プロジェクト削除は管理者のみが実行できます');
+    return;
+  }
+  
+  const proj = projects.find(p => p.id === projectId);
+  const projTaskCount = tasks.filter(t => t.projectId === projectId).length;
+  
+  if (projTaskCount > 0) {
+    if (!confirm(`このプロジェクトには${projTaskCount}個のタスクが含まれています。プロジェクトとすべてのタスクを削除しますか？`)) {
+      return;
+    }
+    tasks = tasks.filter(t => t.projectId !== projectId);
+  } else {
+    if (!confirm(`「${proj.name}」を削除しますか？`)) {
+      return;
+    }
+  }
+  
+  projects = projects.filter(p => p.id !== projectId);
+  saveData();
+  render();
+}
+
+function openNewTaskModal() {
+  if (projects.length === 0) {
+    alert('先にプロジェクトを作成してください');
+    return;
+  }
+  document.getElementById('taskModalTitle').textContent = '新規タスク';
+  document.getElementById('taskModalBtn').textContent = '作成';
+  document.getElementById('taskModalBtn').onclick = () => addTask();
+  document.getElementById('taskName').value = '';
+  document.getElementById('taskProj').innerHTML = projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  document.getElementById('taskAssignee').innerHTML = '<option value="">担当者を選択</option>' + users.filter(u => u.role === 'user' || u.id === currentUser.id).map(u => `<option value="${u.id}">${u.username}</option>`).join('');
+  document.getElementById('taskPriority').value = 'mid';
+  document.getElementById('taskStartDate').value = '';
+  document.getElementById('taskEndDate').value = '';
+  document.getElementById('taskModal').classList.add('active');
+}
+
+function closeTaskModal() {
+  document.getElementById('taskModal').classList.remove('active');
+}
+
+function addTask() {
+  const name = document.getElementById('taskName').value.trim();
+  const projId = parseInt(document.getElementById('taskProj').value);
+  const assigneeId = document.getElementById('taskAssignee').value ? parseInt(document.getElementById('taskAssignee').value) : null;
+  const priority = document.getElementById('taskPriority').value;
+  const startDate = document.getElementById('taskStartDate').value;
+  const endDate = document.getElementById('taskEndDate').value;
+  
+  if (name && projId && startDate && endDate) {
+    const newTask = {
+      id: Date.now(),
+      name,
+      projectId: projId,
+      assigneeId,
+      status: 'todo',
+      priority,
+      startDate,
+      endDate,
+      description: '',
+      progress: 0,
+      subtasks: [],
+      comments: []
+    };
+    
+    if (currentDetailTask && document.getElementById('taskModalBtn').textContent === '更新') {
+      Object.assign(currentDetailTask, newTask);
+    } else {
+      tasks.push(newTask);
+    }
+    closeTaskModal();
+    saveData();
+    render();
+  }
+}
+
+function openDetailModal(taskId) {
+  currentDetailTask = tasks.find(t => t.id === taskId);
+  if (!currentDetailTask) return;
+  
+  const proj = projects.find(p => p.id === currentDetailTask.projectId);
+  const assignee = users.find(u => u.id === currentDetailTask.assigneeId);
+  
+  document.getElementById('detailTaskName').textContent = currentDetailTask.name;
+  document.getElementById('detailStatus').value = currentDetailTask.status;
+  document.getElementById('detailProgress').value = currentDetailTask.progress || 0;
+  document.getElementById('progressValue').textContent = currentDetailTask.progress || 0;
+  document.getElementById('detailStartDate').value = currentDetailTask.startDate || '';
+  document.getElementById('detailEndDate').value = currentDetailTask.endDate || '';
+  document.getElementById('detailAssignee').innerHTML = '<option value="">担当者を選択</option>' + users.filter(u => u.role === 'user' || u.id === currentUser.id).map(u => `<option value="${u.id}" ${currentDetailTask.assigneeId === u.id ? 'selected' : ''}>${u.username}</option>`).join('');
+  document.getElementById('detailDescription').value = currentDetailTask.description || '';
+  
+  document.getElementById('subtaskList').innerHTML = (currentDetailTask.subtasks || []).map((s, i) => `
+    <div class="subtask-item">
+      <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtask(${i})" style="cursor: pointer;" />
+      <span style="flex: 1; text-decoration: ${s.done ? 'line-through' : 'none'};">${s.text}</span>
+      <button onclick="removeSubtask(${i})" style="background: none; border: none; color: #B4B2A9; cursor: pointer; padding: 0;">✕</button>
+    </div>
+  `).join('');
+  
+  document.getElementById('commentList').innerHTML = (currentDetailTask.comments || []).map(c => 
+    `<div style="background: #F1EFE8; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 12px;">
+      <strong style="font-size: 10px; color: #5F5E5A;">${users.find(u => u.id === c.userId)?.username || '不明'}</strong><br/>
+      ${c.text}
+    </div>`
+  ).join('');
+  
+  document.getElementById('detailModal').classList.add('active');
+}
+
+function closeDetailModal() {
+  document.getElementById('detailModal').classList.remove('active');
+  currentDetailTask = null;
+}
+
+function updateDetailTask() {
+  if (!currentDetailTask) return;
+  currentDetailTask.status = document.getElementById('detailStatus').value;
+  currentDetailTask.assigneeId = document.getElementById('detailAssignee').value ? parseInt(document.getElementById('detailAssignee').value) : null;
+  currentDetailTask.progress = parseInt(document.getElementById('detailProgress').value);
+  currentDetailTask.startDate = document.getElementById('detailStartDate').value;
+  currentDetailTask.endDate = document.getElementById('detailEndDate').value;
+  document.getElementById('progressValue').textContent = currentDetailTask.progress;
+}
+
+function addSubtask() {
+  const text = document.getElementById('newSubtask').value.trim();
+  if (text && currentDetailTask) {
+    if (!currentDetailTask.subtasks) currentDetailTask.subtasks = [];
+    currentDetailTask.subtasks.push({ id: Date.now(), text, done: false });
+    document.getElementById('newSubtask').value = '';
+    openDetailModal(currentDetailTask.id);
+  }
+}
+
+function toggleSubtask(i) {
+  if (currentDetailTask && currentDetailTask.subtasks) {
+    currentDetailTask.subtasks[i].done = !currentDetailTask.subtasks[i].done;
+  }
+}
+
+function removeSubtask(i) {
+  if (currentDetailTask && currentDetailTask.subtasks) {
+    currentDetailTask.subtasks.splice(i, 1);
+    openDetailModal(currentDetailTask.id);
+  }
+}
+
+function addComment() {
+  const text = document.getElementById('newComment').value.trim();
+  if (text && currentDetailTask) {
+    if (!currentDetailTask.comments) currentDetailTask.comments = [];
+    currentDetailTask.comments.push({ id: Date.now(), text, userId: currentUser.id });
+    document.getElementById('newComment').value = '';
+    openDetailModal(currentDetailTask.id);
+  }
+}
+
+function duplicateTask() {
+  if (!currentDetailTask) return;
+  const newTask = {
+    id: Date.now(),
+    name: currentDetailTask.name + ' (複製)',
+    projectId: currentDetailTask.projectId,
+    assigneeId: null,
+    status: 'todo',
+    priority: currentDetailTask.priority,
+    startDate: currentDetailTask.startDate,
+    endDate: currentDetailTask.endDate,
+    description: currentDetailTask.description,
+    progress: 0,
+    subtasks: JSON.parse(JSON.stringify(currentDetailTask.subtasks || [])),
+    comments: []
+  };
+  tasks.push(newTask);
+  closeDetailModal();
+  saveData();
+  render();
+  alert('タスクが複製されました');
+}
+
+function deleteDetailTask() {
+  if (confirm('このタスクを削除しますか？')) {
+    tasks = tasks.filter(t => t.id !== currentDetailTask.id);
+    closeDetailModal();
+    saveData();
+    render();
+  }
+}
+
+function saveDetail() {
+  if (!currentDetailTask) return;
+  currentDetailTask.status = document.getElementById('detailStatus').value;
+  currentDetailTask.assigneeId = document.getElementById('detailAssignee').value ? parseInt(document.getElementById('detailAssignee').value) : null;
+  currentDetailTask.progress = parseInt(document.getElementById('detailProgress').value);
+  currentDetailTask.description = document.getElementById('detailDescription').value;
+  saveData();
+  closeDetailModal();
+  render();
+}
+
+function applyFilters() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const project = document.getElementById('filterProject').value;
+  const status = document.getElementById('filterStatus').value;
+  const assignee = document.getElementById('filterAssignee').value;
+  
+  filteredTasks = tasks.filter(t => {
+    const matchSearch = t.name.toLowerCase().includes(search);
+    const matchProject = !project || t.projectId === parseInt(project);
+    const matchStatus = !status || t.status === status;
+    const matchAssignee = assignee === 'me' ? t.assigneeId === currentUser.id : !assignee || t.assigneeId === parseInt(assignee);
+    return matchSearch && matchProject && matchStatus && matchAssignee;
+  });
+  renderTasks();
+}
+
+function clearFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('filterProject').value = '';
+  document.getElementById('filterStatus').value = '';
+  document.getElementById('filterAssignee').value = '';
+  filteredTasks = tasks;
+  renderTasks();
+}
+
+function openNewUserModal() { document.getElementById('userModal').classList.add('active'); }
+function closeUserModal() {
+  document.getElementById('userModal').classList.remove('active');
+  document.getElementById('newUsername').value = '';
+  document.getElementById('newPassword').value = '';
+}
+
+function addUser() {
+  const username = document.getElementById('newUsername').value.trim();
+  const password = document.getElementById('newPassword').value.trim();
+  const role = document.getElementById('newRole').value;
+  if (username && password) {
+    if (users.find(u => u.username === username)) {
+      alert('このユーザー名は既に使用されています');
+      return;
+    }
+    users.push({ id: Date.now(), username, password, role });
+    closeUserModal();
+    saveData();
+    renderUserList();
+  }
+}
+
+function deleteUser(userId) {
+  if (confirm('本当に削除しますか？')) {
+    users = users.filter(u => u.id !== userId);
+    saveData();
+    renderUserList();
+  }
+}
+
+function renderUserList() {
+  const tbody = document.getElementById('userList');
+  tbody.innerHTML = users.map(u => `
+    <tr style="border-bottom: 0.5px solid #E5E5E0;">
+      <td style="padding: 10px;">${u.username}</td>
+      <td style="padding: 10px;"><span class="badge" style="background: ${u.role === 'admin' ? '#F0997B' : '#85B7EB'}; color: #FFFFFF;">${u.role === 'admin' ? '管理者' : 'ユーザー'}</span></td>
+      <td style="padding: 10px;">
+        ${u.id !== currentUser.id ? `<button onclick="deleteUser(${u.id})" class="btn-small" style="background: #D85A30; color: #FFFFFF;">削除</button>` : ''}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function exportData() {
+  const data = { users, projects, tasks, exportedAt: new Date().toISOString() };
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `taskflow-export-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+}
+
+function render() {
+  renderDashboard();
+  renderProjects();
+  clearFilters();
+  renderGantt();
+}
+
+function renderDashboard() {
+  const myTasks = tasks.filter(t => t.assigneeId === currentUser.id && t.status !== 'done');
+  const allTasks = tasks;
+  const completedCount = allTasks.filter(t => t.status === 'done').length;
+  
+  document.getElementById('dashDate').textContent = new Date().toLocaleDateString('ja-JP');
+  
+  const stats = [
+    { label: '担当中のタスク', value: myTasks.length, sub: '完了予定' },
+    { label: '期日迫るタスク', value: allTasks.filter(t => getTaskDaysUntilDue(t) <= 3 && getTaskDaysUntilDue(t) >= 0).length, sub: '3日以内' },
+    { label: '完了タスク', value: completedCount, sub: `全${allTasks.length}件` },
+    { label: '完了率', value: Math.round(completedCount * 100 / (allTasks.length || 1)) + '%', sub: 'プロジェクト平均' }
+  ];
+  
+  document.getElementById('statsGrid').innerHTML = stats.map(s => `
+    <div class="stat-card">
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-value">${s.value}</div>
+      <div class="stat-sub">${s.sub}</div>
+    </div>
+  `).join('');
+  
+  document.getElementById('myTasksList').innerHTML = myTasks.length === 0 ? '<p style="font-size: 12px; color: #B4B2A9;">タスクはありません</p>' : myTasks.map(t => `
+    <div style="padding: 8px; border-bottom: 0.5px solid #E5E5E0; cursor: pointer; ${getTaskColorStyle(t)}" onclick="openDetailModal(${t.id})">
+      <div style="font-size: 12px; font-weight: 500; margin-bottom: 4px;">${t.name}</div>
+      <div style="font-size: 11px; color: #B4B2A9; margin-bottom: 4px;">
+        📅 ${new Date(t.endDate).toLocaleDateString('ja-JP')} (${getTaskDaysUntilDue(t)}日)
+      </div>
+      <div style="width: 100%; height: 4px; background: #E5E5E0; border-radius: 2px; overflow: hidden;">
+        <div style="width: ${t.progress}%; height: 100%; background: #534AB7;"></div>
+      </div>
+    </div>
+  `).join('');
+  
+  // バーンダウンチャート
+  const canvas = document.getElementById('burndownChart');
+  if (canvas && canvas.getContext) {
+    const ctx = canvas.getContext('2d');
+    const projTasks = projects.length > 0 ? tasks.filter(t => t.projectId === projects[0].id) : [];
+    const totalTasks = projTasks.length || 1;
+    const completedTasks = projTasks.filter(t => t.status === 'done').length;
+    const remainingTasks = totalTasks - completedTasks;
+    
+    const width = canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+    const height = canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    
+    ctx.fillStyle = '#F5F5F3';
+    ctx.fillRect(0, 0, width / window.devicePixelRatio, height / window.devicePixelRatio);
+    
+    const padding = 40;
+    const graphWidth = width / window.devicePixelRatio - padding * 2;
+    const graphHeight = height / window.devicePixelRatio - padding * 2;
+    
+    ctx.strokeStyle = '#E5E5E0';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padding, padding);
+    ctx.lineTo(padding, height / window.devicePixelRatio - padding);
+    ctx.lineTo(width / window.devicePixelRatio - padding, height / window.devicePixelRatio - padding);
+    ctx.stroke();
+    
+    ctx.fillStyle = '#534AB7';
+    ctx.font = '12px system-ui';
+    ctx.textAlign = 'left';
+    ctx.fillText('完了: ' + completedTasks, padding + 10, padding - 10);
+    ctx.fillText('残り: ' + remainingTasks, padding + 10, padding + 10);
+    
+    const barWidth = graphWidth / 3;
+    const maxTasks = totalTasks;
+    
+    ctx.fillStyle = '#EAF3DE';
+    ctx.fillRect(padding, height / window.devicePixelRatio - padding - (completedTasks / maxTasks) * graphHeight, barWidth, (completedTasks / maxTasks) * graphHeight);
+    
+    ctx.fillStyle = '#FAEEDA';
+    ctx.fillRect(padding + barWidth, height / window.devicePixelRatio - padding - (remainingTasks / maxTasks) * graphHeight, barWidth, (remainingTasks / maxTasks) * graphHeight);
+  }
+}
+
+function renderProjects() {
+  const tasksByProj = {};
+  tasks.forEach(t => {
+    if (!tasksByProj[t.projectId]) tasksByProj[t.projectId] = [];
+    tasksByProj[t.projectId].push(t);
+  });
+
+  document.getElementById('projectsList').innerHTML = projects.map((p, i) => {
+    const total = tasksByProj[p.id]?.length || 0;
+    const done = tasksByProj[p.id]?.filter(t => t.status === 'done').length || 0;
+    const pct = total > 0 ? Math.round(done * 100 / total) : 0;
+    return `
+      <div class="card">
+        <div style="display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px;">
+          <div style="width: 36px; height: 36px; border-radius: 8px; background: ${getProjColor(i)}; opacity: 0.2; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">📁</div>
+          <div style="flex: 1;">
+            <p style="font-size: 13px; font-weight: 500; margin: 0 0 4px 0;">${p.name}</p>
+            <span class="badge" style="background: #E1F5EE; color: #0F6E56;">進行中</span>
+          </div>
+          ${currentUser.role === 'admin' ? `<button onclick="deleteProject(${p.id})" style="background: none; border: none; color: #B4B2A9; cursor: pointer; padding: 0; font-size: 14px;">✕</button>` : ''}
+        </div>
+        <p style="font-size: 11px; color: #5F5E5A; margin: 8px 0;">${p.desc}</p>
+        <div style="margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; font-size: 11px; color: #5F5E5A; margin-bottom: 4px;">
+            <span>進捗</span>
+            <span>${pct}%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width: ${pct}%; background: ${getProjColor(i)};"></div></div>
+        </div>
+        <p style="font-size: 10px; color: #B4B2A9; margin: 0;">✓ ${done}/${total}タスク</p>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTasks() {
+  document.getElementById('filterProject').innerHTML = '<option value="">すべてのプロジェクト</option>' + projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  
+  const statuses = [
+    { id: 'todo', label: '未着手', colorBg: '#EEEDFE', colorText: '#534AB7' },
+    { id: 'doing', label: '進行中', colorBg: '#FAEEDA', colorText: '#854F0B' },
+    { id: 'done', label: '完了', colorBg: '#EAF3DE', colorText: '#3B6D11' }
+  ];
+
+  document.getElementById('kanbanBoard').innerHTML = statuses.map(st => {
+    const statusTasks = filteredTasks.filter(t => t.status === st.id);
+    return `
+      <div class="kanban-col" id="col-${st.id}" ondrop="handleDrop(event, '${st.id}')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 10px;">
+          <span style="font-size: 12px; font-weight: 500;">${st.label}</span>
+          <span class="badge" style="background: ${st.colorBg}; color: ${st.colorText};">${statusTasks.length}</span>
+        </div>
+        ${statusTasks.map(t => {
+          const assignee = users.find(u => u.id === t.assigneeId);
+          const daysLeft = getTaskDaysUntilDue(t);
+          return `
+            <div class="kanban-card ${getTaskColorStyle(t)}" id="task-${t.id}" draggable="true" ondragstart="handleDragStart(event, ${t.id})" ondragend="handleDragEnd(event)" onclick="openDetailModal(${t.id})">
+              <div style="display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px;">
+                <p style="font-size: 12px; font-weight: 500; margin: 0; flex: 1;">${t.name}</p>
+                <button onclick="event.stopPropagation(); deleteTask(${t.id})" style="background: none; border: none; color: #B4B2A9; cursor: pointer; padding: 0; font-size: 14px;">✕</button>
+              </div>
+              <div style="font-size: 10px; color: #B4B2A9; margin-bottom: 6px;">
+                ${projects.find(p => p.id === t.projectId)?.name || '---'} • 📅 ${daysLeft}日
+              </div>
+              ${assignee ? `<div style="margin-bottom: 6px;"><span class="user-badge">${assignee.username}</span></div>` : ''}
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <span class="badge badge-${t.priority}">${t.priority === 'high' ? '高' : t.priority === 'mid' ? '中' : '低'}</span>
+                <div style="flex: 1; height: 16px; background: #E5E5E0; border-radius: 2px; overflow: hidden;">
+                  <div style="width: ${t.progress}%; height: 100%; background: #534AB7; border-radius: 2px;"></div>
+                </div>
+                <span style="font-size: 9px; color: #B4B2A9;">${t.progress}%</span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+function handleDragStart(e, taskId) {
+  draggedTask = taskId;
+  e.dataTransfer.effectAllowed = 'move';
+}
+
+function handleDragEnd(e) {
+  document.querySelectorAll('.kanban-col').forEach(col => col.classList.remove('drag-over'));
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  e.target.closest('.kanban-col').classList.add('drag-over');
+}
+
+function handleDragLeave(e) {
+  if (e.target.classList.contains('kanban-col')) {
+    e.target.classList.remove('drag-over');
+  }
+}
+
+function handleDrop(e, status) {
+  e.preventDefault();
+  e.target.closest('.kanban-col').classList.remove('drag-over');
+  const task = tasks.find(t => t.id === draggedTask);
+  if (task) {
+    const wasNotDone = task.status !== 'done';
+    task.status = status;
+    if (status === 'done' && wasNotDone) {
+      task.completedAt = new Date().toISOString();
+      task.progress = 100;
+    }
+    saveData();
+    applyFilters();
+  }
+}
+
+function deleteTask(taskId) {
+  if (confirm('このタスクを削除しますか？')) {
+    tasks = tasks.filter(t => t.id !== taskId);
+    saveData();
+    applyFilters();
+  }
+}
+
+function setGanttScale(scale) {
+  ganttScale = scale;
+  ganttDate = new Date();
+  document.querySelectorAll('.gantt-scale-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.includes(scale === 'week' ? '週次' : scale === 'month' ? '月次' : '年次'));
+  });
+  renderGantt();
+}
+
+function prevPeriod() {
+  if (ganttScale === 'year') ganttDate.setFullYear(ganttDate.getFullYear() - 1);
+  else if (ganttScale === 'month') ganttDate.setMonth(ganttDate.getMonth() - 1);
+  else ganttDate.setDate(ganttDate.getDate() - 7);
+  renderGantt();
+}
+
+function nextPeriod() {
+  if (ganttScale === 'year') ganttDate.setFullYear(ganttDate.getFullYear() + 1);
+  else if (ganttScale === 'month') ganttDate.setMonth(ganttDate.getMonth() + 1);
+  else ganttDate.setDate(ganttDate.getDate() + 7);
+  renderGantt();
+}
+
+function todayPeriod() {
+  ganttDate = new Date();
+  renderGantt();
+}
+
+// ===== 日付ユーティリティ（タイムゾーン問題を解決） =====
+// "YYYY-MM-DD" 形式の文字列をローカルタイムゾーンの日付として解釈
+function parseDate(dateStr) {
+  if (!dateStr) return null;
+  if (dateStr instanceof Date) {
+    return new Date(dateStr.getFullYear(), dateStr.getMonth(), dateStr.getDate());
+  }
+  const parts = dateStr.split('-');
+  if (parts.length !== 3) return new Date(dateStr);
+  return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+}
+
+// 日付のみの比較用に時刻部分を 00:00:00 にリセット
+function dateOnly(date) {
+  if (!date) return null;
+  const d = date instanceof Date ? date : parseDate(date);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+// 2つの日付が同じ日かどうか
+function isSameDay(d1, d2) {
+  const a = dateOnly(d1);
+  const b = dateOnly(d2);
+  return a.getTime() === b.getTime();
+}
+
+// 日付 d が範囲 [start, end] に含まれるか
+function isInRange(d, start, end) {
+  const t = dateOnly(d).getTime();
+  return t >= dateOnly(start).getTime() && t <= dateOnly(end).getTime();
+}
+
+function renderGantt() {
+  let periodLabel = '';
+  let html = '';
+  const isMobile = window.innerWidth < 768;
+  const labelWidth = isMobile ? '100px' : '150px';
+
+  if (ganttScale === 'year') {
+    const year = ganttDate.getFullYear();
+    periodLabel = year + '年';
+    const months = Array.from({ length: 12 }, (_, i) => i + 1);
+    
+    html = `<div style="display: grid; grid-template-columns: ${labelWidth} 1fr; gap: 12px; margin-bottom: 12px;">`;
+    html += '<div style="font-size: 12px; font-weight: 500;">プロジェクト</div>';
+    html += '<div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px;">';
+    months.forEach(m => html += `<div style="text-align: center; font-size: 10px; font-weight: 500;">${m}月</div>`);
+    html += '</div></div>';
+
+    if (projects.length === 0) {
+      html += '<div style="text-align: center; color: #B4B2A9; padding: 20px; font-size: 12px;">プロジェクトがありません</div>';
+    }
+
+    projects.forEach((p, idx) => {
+      const projTasks = tasks.filter(t => t.projectId === p.id);
+      const color = getProjColor(idx);
+      html += `<div style="display: grid; grid-template-columns: ${labelWidth} 1fr; gap: 12px; margin-bottom: 6px; align-items: center;">`;
+      html += `<div style="font-size: 11px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${p.name}</div>`;
+      html += `<div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px;">`;
+      months.forEach(m => {
+        const monthStart = new Date(year, m - 1, 1);
+        const monthEnd = new Date(year, m, 0);
+        const hasTask = projTasks.some(t => {
+          if (!t.startDate || !t.endDate) return false;
+          const s = parseDate(t.startDate);
+          const e = parseDate(t.endDate);
+          // この月とタスク期間が重なるか
+          return s <= monthEnd && e >= monthStart;
+        });
+        html += `<div style="height: 22px; background: ${hasTask ? color : '#E5E5E0'}; border-radius: 2px; opacity: ${hasTask ? 0.8 : 0.3};"></div>`;
+      });
+      html += '</div></div>';
+    });
+
+  } else if (ganttScale === 'month') {
+    const year = ganttDate.getFullYear();
+    const month = ganttDate.getMonth();
+    periodLabel = `${year}年${month + 1}月`;
+    
+    const monthStart = new Date(year, month, 1);
+    const monthEnd = new Date(year, month + 1, 0);
+    const totalDays = monthEnd.getDate();
+    const today = dateOnly(new Date());
+    
+    html = `<div style="display: grid; grid-template-columns: ${labelWidth} 1fr; gap: 12px; margin-bottom: 12px;">`;
+    html += '<div style="font-size: 12px; font-weight: 500;">タスク</div>';
+    html += '<div style="display: grid; grid-template-columns: repeat(' + totalDays + ', 1fr); gap: 1px;">';
+    for (let d = 1; d <= totalDays; d++) {
+      const date = new Date(year, month, d);
+      const dayLabel = ['日','月','火','水','木','金','土'][date.getDay()];
+      const isToday = isSameDay(date, today);
+      const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+      const color = isToday ? '#534AB7' : (isWeekend ? '#B4B2A9' : '#5F5E5A');
+      const fontSize = isMobile ? '7px' : '9px';
+      html += `<div style="text-align: center; font-size: ${fontSize}; font-weight: ${isToday ? '700' : '500'}; color: ${color}; white-space: nowrap;">${d}<br>${dayLabel}</div>`;
+    }
+    html += '</div></div>';
+
+    const monthTasks = tasks.filter(t => {
+      if (!t.startDate || !t.endDate) return false;
+      const s = parseDate(t.startDate);
+      const e = parseDate(t.endDate);
+      return s <= monthEnd && e >= monthStart;
+    });
+
+    if (monthTasks.length === 0) {
+      html += '<div style="text-align: center; color: #B4B2A9; padding: 20px; font-size: 12px;">この月のタスクはありません</div>';
+    }
+
+    monthTasks.forEach(t => {
+      const proj = projects.find(p => p.id === t.projectId);
+      const idx = projects.indexOf(proj);
+      const color = getProjColor(idx);
+      
+      html += `<div style="display: grid; grid-template-columns: ${labelWidth} 1fr; gap: 12px; margin-bottom: 6px; align-items: center;">`;
+      html += `<div style="font-size: 11px; color: #2C2C2A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${t.name}">${t.name}</div>`;
+      html += `<div style="display: grid; grid-template-columns: repeat(` + totalDays + `, 1fr); gap: 1px;">`;
+      
+      for (let d = 1; d <= totalDays; d++) {
+        const date = new Date(year, month, d);
+        const inRange = isInRange(date, t.startDate, t.endDate);
+        const isToday = isSameDay(date, today);
+        const border = isToday ? 'border: 1px solid #534AB7;' : '';
+        html += `<div style="height: 20px; background: ${inRange ? color : '#F5F5F3'}; border-radius: 2px; opacity: ${inRange ? 0.8 : 0.4}; ${border}"></div>`;
+      }
+      html += '</div></div>';
+    });
+
+  } else {
+    // 週表示（月曜日開始）
+    const weekStart = dateOnly(ganttDate);
+    const dayOfWeek = weekStart.getDay() || 7;  // 日曜=0を7扱い
+    weekStart.setDate(weekStart.getDate() - dayOfWeek + 1);
+    const weekDays = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(weekStart);
+      d.setDate(d.getDate() + i);
+      return d;
+    });
+    periodLabel = `${weekStart.toLocaleDateString('ja-JP')} ～ ${weekDays[6].toLocaleDateString('ja-JP')}`;
+    const today = dateOnly(new Date());
+
+    html = `<div style="display: grid; grid-template-columns: ${labelWidth} 1fr; gap: 12px; margin-bottom: 12px;">`;
+    html += '<div style="font-size: 12px; font-weight: 500;">タスク</div>';
+    html += '<div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;">';
+    weekDays.forEach(d => {
+      const isToday = isSameDay(d, today);
+      const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+      const color = isToday ? '#534AB7' : (isWeekend ? '#B4B2A9' : '#5F5E5A');
+      html += `<div style="text-align: center; font-size: 10px; font-weight: ${isToday ? '700' : '500'}; color: ${color};">${d.toLocaleDateString('ja-JP', { month: '2-digit', day: '2-digit', weekday: 'short' })}</div>`;
+    });
+    html += '</div></div>';
+
+    const weekTasks = tasks.filter(t => {
+      if (!t.startDate || !t.endDate) return false;
+      const s = parseDate(t.startDate);
+      const e = parseDate(t.endDate);
+      // タスク期間と週の期間が重なるか
+      return s <= weekDays[6] && e >= weekStart;
+    });
+
+    if (weekTasks.length === 0) {
+      html += '<div style="text-align: center; color: #B4B2A9; padding: 20px; font-size: 12px;">この週のタスクはありません</div>';
+    }
+
+    weekTasks.forEach(t => {
+      const proj = projects.find(p => p.id === t.projectId);
+      const idx = projects.indexOf(proj);
+      const color = getProjColor(idx);
+
+      html += `<div style="display: grid; grid-template-columns: ${labelWidth} 1fr; gap: 12px; margin-bottom: 6px; align-items: center;">`;
+      html += `<div style="font-size: 11px; color: #2C2C2A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${t.name}">${t.name}</div>`;
+      html += `<div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;">`;
+      weekDays.forEach(d => {
+        const inRange = isInRange(d, t.startDate, t.endDate);
+        const isToday = isSameDay(d, today);
+        const border = isToday ? 'border: 1px solid #534AB7;' : '';
+        html += `<div style="height: 22px; background: ${inRange ? color : '#F5F5F3'}; border-radius: 2px; opacity: ${inRange ? 0.8 : 0.4}; ${border}"></div>`;
+      });
+      html += '</div></div>';
+    });
+  }
+
+  document.getElementById('periodLabel').textContent = periodLabel;
+  document.getElementById('ganttChart').innerHTML = html;
+}
+
+document.getElementById('password')?.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') handleLogin();
+});
+
+// ウィンドウリサイズでガントチャートを再描画（PC↔モバイル切り替え対応）
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  if (resizeTimer) clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    // ガントチャートが表示中なら再描画
+    if (document.getElementById('gantt')?.classList.contains('active')) {
+      renderGantt();
+    }
+  }, 200);
+});
+
+// 看板ビューの可視性が変わったらタイマー制御（バッテリー節約）
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    stopBoardUpdates();
+  } else if (document.getElementById('board')?.classList.contains('active')) {
+    startBoardUpdates();
+  }
+});
+
+if (currentUser) {
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('appView').style.display = 'block';
+} else {
+  document.getElementById('loginView').style.display = 'flex';
+}
+</script>
+
+</body>
+</html>
